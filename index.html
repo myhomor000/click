@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131b">
+<title>Clicker Game</title>
+<style>
+:root{--bg:#10131b;--panel:#1a2030;--panel2:#222b3d;--text:#f4f7ff;--muted:#9aa7bd;--accent:#6c8cff;--green:#39d6a0;--gold:#ffc857;--shadow:0 18px 50px #0005}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#26365c 0,transparent 55%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer;border:0;color:inherit}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.app{width:min(100% - 28px,620px);margin:0 auto;padding:24px 0 36px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.brand{font-weight:900;letter-spacing:.13em;font-size:20px}.brand span{color:var(--accent)}
+.sound{background:var(--panel2);border:1px solid #ffffff12;padding:10px 14px;border-radius:13px;font-weight:750;font-size:13px}
+.card{background:linear-gradient(145deg,#202a3d,#171d2b);border:1px solid #ffffff12;border-radius:22px;box-shadow:var(--shadow)}
+.score-card{text-align:center;padding:22px 18px;margin-bottom:13px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--muted)}
+.score{font-size:clamp(38px,11vw,58px);font-weight:900;letter-spacing:-.05em;margin:4px 0;overflow-wrap:anywhere}
+.stats{color:var(--muted);font-size:13px}
+.play-zone{position:relative;display:grid;place-items:center;min-height:260px;margin:12px 0}
+.tap{width:min(68vw,245px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 25%,#ffffff55,transparent 30%),var(--accent);box-shadow:0 16px 0 color-mix(in srgb,var(--accent),#000 30%),0 25px 55px color-mix(in srgb,var(--accent),transparent 65%),inset 0 3px 12px #fff5;display:grid;place-items:center;font-size:clamp(26px,8vw,36px);font-weight:950;letter-spacing:.06em;transition:transform .09s,filter .15s;user-select:none;-webkit-tap-highlight-color:transparent}
+.tap:active,.tap.pressed{transform:translateY(9px) scale(.97);filter:brightness(1.12);box-shadow:0 7px 0 color-mix(in srgb,var(--accent),#000 30%),0 15px 35px color-mix(in srgb,var(--accent),transparent 65%)}
+.float{position:absolute;pointer-events:none;font-size:22px;font-weight:900;color:var(--green);text-shadow:0 3px 15px #0008;animation:floatup .75s ease-out forwards}
+@keyframes floatup{from{opacity:1;transform:translateY(0) scale(.8)}to{opacity:0;transform:translateY(-85px) scale(1.2)}}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin-top:-3px;margin-bottom:16px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.action,.navbtn{border-radius:16px;padding:15px 12px;background:var(--panel2);border:1px solid #ffffff12;text-align:left;min-height:76px;transition:transform .12s,background .15s}
+.action:active,.navbtn:active{transform:scale(.98)}
+.action.primary{background:linear-gradient(135deg,#405fcb,#6c8cff)}
+.action.auto{background:linear-gradient(135deg,#188d72,#39d6a0);color:#071b17}
+.action strong{display:block;font-size:14px;margin-bottom:5px}.action small{opacity:.8;font-size:12px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:11px}
+.navbtn{text-align:center;min-height:48px;padding:13px;font-weight:800;font-size:13px}
+.status{height:25px;text-align:center;color:var(--muted);font-size:13px;margin:13px 0 0}
+footer{text-align:center;color:#71809a;font-size:11px;margin-top:22px}
+.overlay{position:fixed;inset:0;background:#050811c9;display:none;align-items:flex-end;justify-content:center;padding:14px;z-index:5}
+.overlay.show{display:flex}
+.modal{width:min(100%,560px);max-height:82vh;overflow:auto;background:#171e2c;border:1px solid #ffffff1b;border-radius:24px;padding:18px;box-shadow:0 25px 80px #0009}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal h2{margin:0;font-size:20px}.close{background:var(--panel2);width:36px;height:36px;border-radius:11px;font-size:20px}
+.shop-item{display:flex;align-items:center;gap:12px;padding:12px;background:#ffffff08;border:1px solid #ffffff0d;border-radius:16px;margin:9px 0}
+.swatch{width:42px;height:42px;border-radius:13px;flex:none;border:1px solid #fff3}
+.item-info{flex:1;min-width:0}.item-info b{display:block}.item-info small{color:var(--muted)}
+.buy{background:var(--accent);padding:10px 12px;border-radius:11px;font-size:12px;font-weight:850;min-width:100px}
+.buy:disabled{background:#344056;color:#9aa7bd;cursor:default}
+.daily-box{padding:18px;text-align:center;background:#ffffff08;border-radius:17px}.daily-box .gift{font-size:44px}
+.modal-note{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 2px 2px}
+@media(min-width:560px){.overlay{align-items:center}.app{padding-top:32px}.play-zone{min-height:285px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">CLICKER<span>.</span></div>
+  <button class="sound" id="soundBtn" aria-label="Переключить звук">♫ ЗВУК ВКЛ</button>
+</header>
+
+<section class="card score-card">
+  <div class="eyebrow">ТВОИ ОЧКИ</div>
+  <div class="score" id="score">0</div>
+  <div class="stats" id="stats">Сила клика: 1 · Автодоход: 0/сек</div>
+</section>
+
+<main>
+  <div class="play-zone" id="playZone">
+    <button class="tap" id="tap">КЛИК!</button>
+  </div>
+  <div class="hint">Нажимай на кнопку, чтобы зарабатывать очки</div>
+
+  <div class="actions">
+    <button class="action primary" id="upgrade">
+      <strong>↗ Улучшить клик</strong>
+      <small id="upgradeInfo">+1 сила · 25 очков</small>
+    </button>
+    <button class="action auto" id="auto">
+      <strong>◷ Автодоход</strong>
+      <small id="autoInfo">+2/сек · 100 очков</small>
+    </button>
+  </div>
+  <div class="nav">
+    <button class="navbtn" id="shopBtn">✦ МАГАЗИН СКИНОВ</button>
+    <button class="navbtn" id="dailyBtn">🎁 ЕЖЕДНЕВНЫЙ БОНУС</button>
+  </div>
+  <div class="status" id="status">Добро пожаловать! Твой прогресс сохраняется автоматически.</div>
+</main>
+<footer>CLICKER GAME · Прогресс хранится в этом браузере</footer>
+</div>
+
+<div class="overlay" id="shopOverlay" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="shopTitle">Магазин скинов</h2><button class="close" data-close="shopOverlay">×</button></div>
+    <div id="skinList"></div>
+    <p class="modal-note">Купленные скины остаются у тебя. Выбранный скин меняет цвет главной кнопки.</p>
+  </div>
+</div>
+<div class="overlay" id="dailyOverlay" role="dialog" aria-modal="true" aria-labelledby="dailyTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="dailyTitle">Ежедневный бонус</h2><button class="close" data-close="dailyOverlay">×</button></div>
+    <div class="daily-box">
+      <div class="gift">🎁</div>
+      <h3 id="dailyMessage">Забирай награду!</h3>
+      <p class="modal-note">Заходи каждый день, чтобы получать бесплатные очки.</p>
+      <button class="buy" id="claimBtn">ЗАБРАТЬ БОНУС</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const skins = [
+    {id:'default',name:'Midnight',price:0,color:'#6c8cff',desc:'Классический синий'},
+    {id:'mint',name:'Mint',price:150,color:'#39d6a0',desc:'Свежий мятный'},
+    {id:'sunset',name:'Sunset',price:500,color:'#ff8a65',desc:'Тёплый оранжевый'},
+    {id:'gold',name:'Gold',price:1500,color:'#ffc857',desc:'Золотой акцент'},
+    {id:'neon',name:'Neon',price:5000,color:'#d17bff',desc:'Неоновый фиолетовый'},
+    {id:'rose',name:'Rose',price:12000,color:'#ff6fae',desc:'Яркий розовый'}
+  ];
+  const fresh = () => ({score:0,power:1,upgradeCost:25,autoLevel:0,autoCost:100,
+    owned:['default'],equipped:'default',lastDaily:'',lastSeen:Date.now(),sound:true});
+  let data = fresh();
+  try { const saved = JSON.parse(localStorage.getItem('clickerGameSave') || 'null'); if(saved) data = {...fresh(),...saved}; } catch(e) {}
+  data.score = Math.max(0, Number(data.score)||0);
+  data.lastSeen = Number(data.lastSeen)||Date.now();
+  const elapsed = Math.min(8*60*60, Math.max(0, Math.floor((Date.now()-data.lastSeen)/1000)));
+  const offline = elapsed * data.autoLevel * 2;
+  if (offline) data.score += offline;
+
+  let audioCtx = null, musicNodes = [];
+  function getAudio(){
+    audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq=700,duration=.08,type='sine',volume=.045){
+    if(!data.sound) return;
+    try{
+      const ctx=getAudio();
+      const osc=ctx.createOscillator(), gain=ctx.createGain();
+      osc.type=type; osc.frequency.value=freq; gain.gain.setValueAtTime(volume,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);
+      osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration);
+    }catch(e){}
+  }
+  function startMusic(){
+    if(!data.sound || musicNodes.length) return;
+    try{
+      const ctx=getAudio(), master=ctx.createGain();
+      master.gain.value=.018; master.connect(ctx.destination);
+      [196,246.94,293.66].forEach((freq,i)=>{
+        const osc=ctx.createOscillator(), gain=ctx.createGain();
+        osc.type='sine';osc.frequency.value=freq;gain.gain.value=i===0?1:.55;
+        osc.connect(gain);gain.connect(master);osc.start();musicNodes.push(osc,gain);
+      });
+      musicNodes.push(master);
+    }catch(e){}
+  }
+  function stopMusic(){
+    musicNodes.forEach(n=>{try{if(n.stop)n.stop();if(n.disconnect)n.disconnect();}catch(e){}});
+    musicNodes=[];
+  }
+  function save(updateSeen=false){
+    if(updateSeen) data.lastSeen=Date.now();
+    try{localStorage.setItem('clickerGameSave',JSON.stringify(data));}catch(e){}
+  }
+  function fmt(n){return Math.floor(n).toLocaleString('ru-RU');}
+  function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+  function currentSkin(){return skins.find(s=>s.id===data.equipped)||skins[0];}
+  function update(){
+    $('score').textContent=fmt(data.score);
+    $('stats').textContent=`Сила клика: ${data.power} · Автодоход: ${data.autoLevel*2}/сек`;
+    $('upgradeInfo').textContent=`+1 сила · ${fmt(data.upgradeCost)} очков`;
+    $('autoInfo').textContent=`+2/сек · ${fmt(data.autoCost)} очков`;
+    $('tap').style.setProperty('--accent',currentSkin().color);
+    $('tap').style.background=`radial-gradient(circle at 35% 25%,#ffffff55,transparent 30%),${currentSkin().color}`;
+    $('soundBtn').textContent=data.sound?'♫ ЗВУК ВКЛ':'♫ ЗВУК ВЫКЛ';
+    $('soundBtn').style.opacity=data.sound?'1':'.7';
+    const got=data.lastDaily===today();
+    $('dailyBtn').textContent=got?'✓ БОНУС ПОЛУЧЕН':'🎁 ЕЖЕДНЕВНЫЙ БОНУС';
+    $('claimBtn').disabled=got;
+    $('claimBtn').textContent=got?'УЖЕ ПОЛУЧЕНО':'ЗАБРАТЬ БОНУС';
+    $('dailyMessage').textContent=got?'Сегодня ты уже забрал награду':'Сегодняшняя награда ждёт тебя!';
+    save();
+  }
+  function message(t){$('status').textContent=t;}
+  function floatText(text){
+    const zone=$('playZone'), el=document.createElement('span');
+    el.className='float';el.textContent=text;
+    el.style.left=`${38+Math.random()*24}%`;el.style.top='30%';
+    zone.appendChild(el);setTimeout(()=>el.remove(),800);
+  }
+  $('tap').addEventListener('click',()=>{
+    data.score+=data.power; tone(760,.07,'sine',.04);
+    $('tap').classList.add('pressed');setTimeout(()=>$('tap').classList.remove('pressed'),110);
+    floatText('+'+data.power);update();
+  });
+  $('upgrade').addEventListener('click',()=>{
+    if(data.score<data.upgradeCost){message('Не хватает очков для улучшения');tone(180,.12,'square',.025);return;}
+    data.score-=data.upgradeCost;data.power++;data.upgradeCost=Math.max(data.upgradeCost+1,Math.floor(data.upgradeCost*1.55));
+    tone(650,.1);setTimeout(()=>tone(900,.13),90);message('Сила клика увеличена!');update();
+  });
+  $('auto').addEventListener('click',()=>{
+    if(data.score<data.autoCost){message('Не хватает очков для автодохода');tone(180,.12,'square',.025);return;}
+    data.score-=data.autoCost;data.autoLevel++;data.autoCost=Math.max(data.autoCost+1,Math.floor(data.autoCost*1.65));
+    tone(650,.1);setTimeout(()=>tone(900,.13),90);message('Автодоход улучшен!');update();
+  });
+  function renderShop(){
+    $('skinList').innerHTML='';
+    skins.forEach(s=>{
+      const owned=data.owned.includes(s.id), equipped=data.equipped===s.id;
+      const row=document.createElement('div');row.className='shop-item';
+      const swatch=document.createElement('div');swatch.className='swatch';swatch.style.background=s.color;
+      const info=document.createElement('div');info.className='item-info';
+      const name=document.createElement('b');name.textContent=s.name;
+      const desc=document.createElement('small');desc.textContent=s.desc;
+      info.append(name,desc);
+      const btn=document.createElement('button');btn.className='buy';
+      btn.textContent=equipped?'ВЫБРАН':owned?'ВЫБРАТЬ':`КУПИТЬ · ${fmt(s.price)}`;
+      btn.disabled=equipped || (!owned && data.score<s.price);
+      btn.addEventListener('click',()=>{
+        if(owned){data.equipped=s.id;message(`Выбран скин ${s.name}`);}
+        else if(data.score>=s.price){data.score-=s.price;data.owned.push(s.id);data.equipped=s.id;message(`Куплен скин ${s.name}!`);tone(880,.16);}
+        update();renderShop();
+      });
+      row.append(swatch,info,btn);$('skinList').append(row);
+    });
+  }
+  $('shopBtn').addEventListener('click',()=>{renderShop();$('shopOverlay').classList.add('show');});
+  $('dailyBtn').addEventListener('click',()=>{$('dailyOverlay').classList.add('show');});
+  $('claimBtn').addEventListener('click',()=>{
+    if(data.lastDaily===today())return;
+    const reward=100+data.autoLevel*25+data.power*10;
+    data.score+=reward;data.lastDaily=today();message(`Ежедневный бонус: +${reward} очков!`);
+    tone(660,.12);setTimeout(()=>tone(990,.16),100);update();
+    $('dailyOverlay').classList.remove('show');
+  });
+  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).classList.remove('show')));
+  document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show');}));
+  $('soundBtn').addEventListener('click',()=>{
+    data.sound=!data.sound;
+    if(data.sound){startMusic();tone(800,.1);}else{stopMusic();}
+    update();
+  });
+  setInterval(()=>{if(data.autoLevel){data.score+=data.autoLevel*2;update();}},1000);
+  setInterval(()=>save(false),10000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true);});
+  window.addEventListener('beforeunload',()=>save(true));
+  document.addEventListener('pointerdown',()=>{if(data.sound)startMusic();},{once:true});
+  if(offline>0)message(`Пока тебя не было, автодоход принёс +${fmt(offline)} очков`);
+  update();
+})();
+</script>
+</body>
+</html>
